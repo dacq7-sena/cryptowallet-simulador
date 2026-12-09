@@ -1,11 +1,11 @@
 # CryptoWallet Educativa – Simulador de inversión (Flask)
 
-Evidencia **GA7-220501096-AA3-EV01. Codificación de módulos del software stand-alone, web y móvil**
+Evidencias **GA7-220501096-AA3-EV01** (codificación del módulo) y **GA7-220501096-AA3-EV02** (módulo codificado y probado)
 Aprendiz: Diego Alejandro Correa Quiroz · Ficha 3336218 · Tecnólogo en Análisis y Desarrollo de Software (SENA)
 
 Módulo web del **simulador de compra y venta** de CryptoWallet Educativa, la plataforma para aprender a invertir en criptomonedas con un saldo ficticio de USD 10.000, sin arriesgar dinero real. El usuario se registra, consulta el mercado, compra y vende criptomonedas al precio actual y sigue el resultado de sus decisiones en su portafolio y en su historial de operaciones.
 
-![Portafolio](docs/capturas/02_portafolio.png)
+![Portafolio](docs/capturas/hu06_portafolio.jpg)
 
 ## Tecnologías
 
@@ -15,7 +15,7 @@ Módulo web del **simulador de compra y venta** de CryptoWallet Educativa, la pl
 | Almacenamiento de datos | **MySQL 8** a través de **SQLAlchemy 2.0** (ORM) y Flask-SQLAlchemy, con el driver PyMySQL |
 | Formularios y seguridad | Flask-WTF (validación en el servidor y protección CSRF); contraseñas cifradas con Werkzeug |
 | Vistas | Plantillas Jinja2 con herencia (`base.html`) y macros |
-| Pruebas | pytest (14 pruebas automáticas) |
+| Pruebas | pytest (47 pruebas automáticas) |
 | Estándar de codificación | PEP 8, verificado con **Black** (formato) y **Flake8** (estilo) |
 
 La selección corresponde al plan de trabajo del proyecto (GA7-AA1-EV01): Python con Flask para el backend, MySQL para los datos y arquitectura MVC.
@@ -26,9 +26,35 @@ La selección corresponde al plan de trabajo del proyecto (GA7-AA1-EV01): Python
 |---|---|
 | Modelo de base de datos (GA6-AA2) | `app/modelos.py` mapea las tablas `usuario`, `portafolio`, `criptomoneda`, `posicion` y `operacion` con los mismos nombres de columnas. Los scripts están en `sql/`. |
 | Diagrama de clases | Clases `Usuario`, `Portafolio`, `Criptomoneda`, `Posicion` y `Operacion` con sus relaciones 1:1 y 1:N. |
-| Historias de usuario | Registro con saldo inicial, ingreso, consulta del mercado, simular compra, simular venta, ver portafolio y ver historial. |
+| Historias de usuario | HU-01 a HU-07 (requisitos RF01 a RF07): registro, ingreso, mercado con buscador, detalle, compra y venta con confirmación, portafolio e historial con filtro. |
 | Prototipos y diseño (GA6-AA3) | Misma guía de estilo: menú oscuro, azul para acciones y verde y rojo solo para estados. |
 | Restricciones CHECK | Las reglas de saldo y cantidades no negativas también se validan en el servicio antes de guardar. |
+
+## Historias de usuario cubiertas
+
+| HU | Requisito | Funcionalidad | Ruta |
+|---|---|---|---|
+| HU-01 | RF01 | Registro con saldo educativo de USD 10.000 y portafolio vacío | `/registro` |
+| HU-02 | RF02 | Inicio y cierre de sesión; páginas protegidas | `/ingresar`, `/salir` |
+| HU-03 | RF03 | Mercado con precios y buscador por nombre o símbolo (GET) | `/mercado/?q=bit` |
+| HU-04 | RF04 | Detalle de una criptomoneda: precio, saldo y cantidad que se tiene | `/mercado/BTC` |
+| HU-05 | RF05 | Compra y venta simulada con total estimado y ventana de confirmación | `/mercado/BTC` (POST) |
+| HU-06 | RF06 | Portafolio: saldo, valor en criptomonedas, patrimonio y ganancia | `/portafolio` |
+| HU-07 | RF07 | Historial de operaciones con filtro por tipo y rango de fechas (GET) | `/historial?tipo=COMPRA&desde=...` |
+
+## Validaciones
+
+| Dato | Validaciones |
+|---|---|
+| Nombre (texto) | Obligatorio; de 3 a 80 caracteres; solo letras (con tildes y ñ), espacios, apóstrofo, punto y guion. Se rechazan números, `<script>` y otros caracteres especiales. |
+| Correo | Obligatorio; formato válido; máximo 120 caracteres; no se puede repetir (sin importar mayúsculas). |
+| Contraseña | De 8 a 64 caracteres; debe tener letras y números; la confirmación debe coincidir. Se guarda cifrada. |
+| Cantidad (número) | Obligatoria y numérica; mayor que cero; máximo 8 decimales; máximo 1.000.000.000; se rechazan `NaN` e `Infinity`. |
+| Saldo y tenencia | No se puede comprar por más del saldo ni vender más de lo que se tiene. |
+| Búsqueda | Máximo 20 caracteres; solo letras, números y espacios. |
+| Fechas del historial | Formato AAAA-MM-DD válido (se rechaza 2026-02-30); no pueden ser futuras; la final debe ser igual o posterior a la inicial. |
+
+Todas las validaciones se hacen en el servidor (Flask-WTF y la capa de servicios), aunque el navegador también tenga controles HTML. Los formularios POST llevan token CSRF y la base de datos se consulta con parámetros a través del ORM, lo que evita la inyección SQL.
 
 ## Reglas de negocio del simulador
 
@@ -58,7 +84,7 @@ cryptowallet-simulador/
 │   └── static/css/          Estilos
 ├── tests/                   Pruebas automáticas con pytest
 ├── sql/                     Scripts de la base de datos
-├── docs/capturas/           Capturas del módulo funcionando
+├── docs/capturas/           Capturas de las historias de usuario
 ├── requirements.txt         Dependencias de la aplicación
 ├── requirements-dev.txt     Dependencias de desarrollo (pytest, black, flake8)
 ├── pyproject.toml, .flake8  Configuración del estándar de codificación
@@ -101,9 +127,9 @@ Abrir http://127.0.0.1:5000 e ingresar con **laura.gomez@correo.com / Demo2026**
 ## Pruebas
 
 ```bash
-pytest          # 14 pruebas: reglas del simulador y rutas web (usan SQLite en memoria)
+pytest          # 47 pruebas: reglas del simulador, rutas y validaciones (SQLite en memoria)
 black --check .
 flake8
 ```
 
-Además se probó el módulo con MySQL (MariaDB 10.11) recorriendo el flujo completo en el navegador: ingreso con contraseña incorrecta y correcta, compra con total estimado, recarga sin repetir la compra, saldo insuficiente, venta mayor a lo disponible, venta parcial, historial, portafolio actualizado, cierre de sesión, registro con contraseñas que no coinciden, registro correcto y página 404. Las capturas están en `docs/capturas/`.
+Además se probó el módulo con MySQL (MariaDB 10.11) recorriendo en el navegador cada historia de usuario y cada validación. Las capturas de las historias de usuario están en `docs/capturas/`, y el documento de pruebas de la evidencia AA3-EV02 incluye también las capturas de las validaciones.
