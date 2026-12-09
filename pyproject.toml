@@ -1,0 +1,11 @@
+# Configuración de herramientas de calidad de código (estándar PEP 8).
+[tool.black]
+line-length = 99
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # SQLite (solo en pruebas) guarda los Decimal como número de punto flotante.
+    "ignore:Dialect sqlite\\+pysqlite does \\*not\\* support Decimal:sqlalchemy.exc.SAWarning",
+]

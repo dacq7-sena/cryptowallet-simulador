@@ -1,0 +1,17 @@
+# Entorno y secretos
+.venv/
+venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+instance/
+
+# IDE y sistema
+.vscode/
+.idea/
+.DS_Store
