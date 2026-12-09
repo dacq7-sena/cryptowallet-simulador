@@ -4,7 +4,7 @@ Este módulo no conoce Flask ni HTML: recibe datos, aplica las reglas y guarda l
 Así las reglas se pueden probar de forma aislada (ver tests/test_simulador.py).
 
 Reglas (historias de usuario "Simular compra" y "Simular venta"):
-- La cantidad debe ser mayor que cero y tener máximo 8 decimales.
+- La cantidad debe ser mayor que cero, tener máximo 8 decimales y no superar 1.000.000.000.
 - Para comprar, el total no puede superar el saldo educativo disponible.
 - Solo se puede vender lo que se tiene en el portafolio.
 - Cada operación actualiza saldo, posición, historial y valor del portafolio en una sola
@@ -20,6 +20,7 @@ from app.modelos import SALDO_INICIAL, Criptomoneda, Operacion, Portafolio, Posi
 
 CENTAVO = Decimal("0.01")
 CANTIDAD_MINIMA = Decimal("0.00000001")
+CANTIDAD_MAXIMA = Decimal("1000000000")
 
 
 class OperacionInvalida(Exception):
@@ -143,8 +144,10 @@ def resumir_portafolio(usuario: Usuario) -> ResumenPortafolio:
 
 def _validar_cantidad(cantidad: Decimal) -> Decimal:
     """Verifica que la cantidad sea positiva y tenga máximo 8 decimales."""
-    if cantidad is None or cantidad <= 0:
+    if cantidad is None or not cantidad.is_finite() or cantidad <= 0:
         raise OperacionInvalida("La cantidad debe ser mayor que cero.")
+    if cantidad > CANTIDAD_MAXIMA:
+        raise OperacionInvalida("La cantidad máxima por operación es 1.000.000.000.")
     if cantidad != cantidad.quantize(CANTIDAD_MINIMA):
         raise OperacionInvalida("La cantidad admite máximo 8 decimales.")
     return cantidad
