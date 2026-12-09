@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Mercado{% endblock %}
+{% block contenido %}
+<div class="titulo-seccion">
+  <h1>Mercado</h1>
+  <p class="suave">Precios de referencia en USD. Elija una criptomoneda para comprar o vender.</p>
+</div>
+<table class="tabla">
+  <thead><tr><th>Criptomoneda</th><th>Símbolo</th><th class="num">Precio (USD)</th><th></th></tr></thead>
+  <tbody>
+    {% for cripto in criptomonedas %}
+      <tr>
+        <td>{{ cripto.nombre }}</td>
+        <td><span class="simbolo">{{ cripto.simbolo }}</span></td>
+        <td class="num">{{ cripto.precio_actual | usd }}</td>
+        <td class="num"><a class="boton boton-pequeno" href="{{ url_for('mercado.operar', simbolo=cripto.simbolo) }}">Operar</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="vacio">No hay criptomonedas en el catálogo.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

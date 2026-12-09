@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<section class="panel panel-angosto">
+  <h1>Ingresar</h1>
+  <p class="suave">Practique inversiones en criptomonedas con USD 10.000 simulados.</p>
+  <form method="post" class="formulario" novalidate>
+    {{ formulario.csrf_token }}
+    {{ campo(formulario.correo, autocomplete="email", required=True) }}
+    {{ campo(formulario.contrasena, autocomplete="current-password", required=True) }}
+    <button type="submit" class="boton boton-ancho">Ingresar</button>
+  </form>
+  <p class="pie-formulario">¿No tiene cuenta? <a href="{{ url_for('auth.registro') }}">Regístrese</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+<section class="panel panel-angosto">
+  <h1>Crear cuenta</h1>
+  <p class="suave">Al registrarse recibe USD 10.000 de saldo educativo y un portafolio vacío.</p>
+  <form method="post" class="formulario" novalidate>
+    {{ formulario.csrf_token }}
+    {{ campo(formulario.nombre, autocomplete="name", required=True) }}
+    {{ campo(formulario.correo, autocomplete="email", required=True) }}
+    {{ campo(formulario.contrasena, "Mínimo 8 caracteres.", autocomplete="new-password", required=True) }}
+    {{ campo(formulario.confirmacion, autocomplete="new-password", required=True) }}
+    <button type="submit" class="boton boton-ancho">Crear cuenta</button>
+  </form>
+  <p class="pie-formulario">¿Ya tiene cuenta? <a href="{{ url_for('auth.ingresar') }}">Ingrese</a></p>
+</section>
+{% endblock %}

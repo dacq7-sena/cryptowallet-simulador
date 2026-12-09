@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Portafolio{% endblock %}
+{% block contenido %}
+<div class="titulo-seccion"><h1>Mi portafolio</h1></div>
+
+<section class="metricas">
+  <article class="metrica"><h2>Saldo disponible</h2><p>USD {{ resumen.saldo_disponible | usd }}</p></article>
+  <article class="metrica"><h2>Valor en criptomonedas</h2><p>USD {{ resumen.valor_criptomonedas | usd }}</p></article>
+  <article class="metrica"><h2>Patrimonio total</h2><p>USD {{ resumen.patrimonio_total | usd }}</p></article>
+  <article class="metrica">
+    <h2>Ganancia o pérdida</h2>
+    {% set clase = 'positivo' if resumen.ganancia >= 0 else 'negativo' %}
+    <p class="{{ clase }}">USD {{ resumen.ganancia | usd }} <small>({{ resumen.rentabilidad_porcentaje | usd }} %)</small></p>
+  </article>
+</section>
+
+<h2>Posiciones</h2>
+{% if resumen.posiciones %}
+  <table class="tabla">
+    <thead><tr><th>Criptomoneda</th><th class="num">Cantidad</th><th class="num">Precio (USD)</th><th class="num">Valor (USD)</th><th></th></tr></thead>
+    <tbody>
+      {% for posicion in resumen.posiciones %}
+        <tr>
+          <td>{{ posicion.criptomoneda.nombre }} <span class="simbolo">{{ posicion.criptomoneda.simbolo }}</span></td>
+          <td class="num">{{ posicion.cantidad | cantidad }}</td>
+          <td class="num">{{ posicion.criptomoneda.precio_actual | usd }}</td>
+          <td class="num">{{ posicion.valor_usd | usd }}</td>
+          <td class="num"><a class="boton boton-pequeno boton-secundario" href="{{ url_for('mercado.operar', simbolo=posicion.criptomoneda.simbolo) }}">Operar</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="vacio">Su portafolio está vacío. <a href="{{ url_for('mercado.listar') }}">Vaya al mercado</a> y haga su primera compra simulada.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{# Plantilla base: estructura común que heredan todas las páginas. #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{% endblock %} · CryptoWallet Educativa</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+<header class="encabezado">
+  <a class="marca" href="{{ url_for('portafolio.inicio') }}">
+    <span class="marca-icono" aria-hidden="true">₿</span> CryptoWallet <small>Educativa</small>
+  </a>
+  {% if g.usuario %}
+    <nav aria-label="Menú principal">
+      {% set actual = request.endpoint or '' %}
+      <a href="{{ url_for('mercado.listar') }}" class="{{ 'activo' if actual.startswith('mercado.') }}">Mercado</a>
+      <a href="{{ url_for('portafolio.resumen') }}" class="{{ 'activo' if actual == 'portafolio.resumen' }}">Portafolio</a>
+      <a href="{{ url_for('portafolio.historial') }}" class="{{ 'activo' if actual == 'portafolio.historial' }}">Historial</a>
+    </nav>
+    <div class="sesion">
+      <span>{{ g.usuario.nombre }} · <strong>USD {{ g.usuario.saldo_educativo | usd }}</strong></span>
+      <form method="post" action="{{ url_for('auth.salir') }}">
+        {{ formulario_salir.csrf_token }}
+        <button type="submit" class="enlace-boton">Salir</button>
+      </form>
+    </div>
+  {% endif %}
+</header>
+
+<main class="contenido">
+  {# Mensajes flash: se muestran una sola vez después de una acción. #}
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, mensaje in mensajes %}
+      <p class="alerta alerta-{{ categoria }}" role="{{ 'alert' if categoria == 'error' else 'status' }}">{{ mensaje }}</p>
+    {% endfor %}
+  {% endwith %}
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer class="pie">CryptoWallet Educativa · Simulador con saldo ficticio, sin dinero real · SENA ADSO, ficha 3336218</footer>
+</body>
+</html>

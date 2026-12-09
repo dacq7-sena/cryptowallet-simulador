@@ -1,0 +1,7 @@
+{# Macro reutilizable para dibujar un campo de formulario con su etiqueta y sus errores. #}
+{% macro campo(campo_formulario, ayuda=None) %}
+  <label for="{{ campo_formulario.id }}">{{ campo_formulario.label.text }}</label>
+  {{ campo_formulario(**kwargs) }}
+  {% if ayuda %}<p class="ayuda">{{ ayuda }}</p>{% endif %}
+  {% for error in campo_formulario.errors %}<p class="error-campo">{{ error }}</p>{% endfor %}
+{% endmacro %}

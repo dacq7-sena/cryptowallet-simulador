@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+<div class="titulo-seccion"><h1>Historial de operaciones</h1></div>
+{% if operaciones %}
+  <table class="tabla">
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Criptomoneda</th><th class="num">Cantidad</th><th class="num">Precio (USD)</th><th class="num">Total (USD)</th></tr></thead>
+    <tbody>
+      {% for operacion in operaciones %}
+        <tr>
+          <td>{{ operacion.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td><span class="etiqueta etiqueta-{{ operacion.tipo | lower }}">{{ operacion.tipo | capitalize }}</span></td>
+          <td>{{ operacion.criptomoneda.simbolo }}</td>
+          <td class="num">{{ operacion.cantidad | cantidad }}</td>
+          <td class="num">{{ operacion.precio_unitario | usd }}</td>
+          <td class="num">{{ operacion.total_usd | usd }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="vacio">Todavía no ha hecho operaciones.</p>
+{% endif %}
+{% endblock %}
