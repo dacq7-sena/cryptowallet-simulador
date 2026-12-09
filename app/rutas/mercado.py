@@ -2,11 +2,11 @@
 
 from decimal import Decimal
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from app.extensiones import db
 from app.formato import formatear_cantidad, formatear_usd
-from app.formularios import FormularioOperacion
+from app.formularios import FormularioBusqueda, FormularioOperacion
 from app.modelos import Criptomoneda, Posicion
 from app.rutas.auth import login_requerido
 from app.servicios.simulador import OperacionInvalida, comprar, vender
@@ -17,10 +17,19 @@ bp = Blueprint("mercado", __name__, url_prefix="/mercado")
 @bp.get("/")
 @login_requerido
 def listar():
-    criptomonedas = db.session.execute(
-        db.select(Criptomoneda).order_by(Criptomoneda.id_cripto)
-    ).scalars()
-    return render_template("mercado/listar.html", criptomonedas=criptomonedas)
+    # La búsqueda viaja por GET (/mercado/?q=bit) y filtra por nombre o símbolo.
+    busqueda = FormularioBusqueda(request.args)
+    consulta = db.select(Criptomoneda).order_by(Criptomoneda.id_cripto)
+    texto = (busqueda.q.data or "").strip()
+    if texto and busqueda.validate():
+        patron = f"%{texto}%"
+        consulta = consulta.where(
+            Criptomoneda.nombre.ilike(patron) | Criptomoneda.simbolo.ilike(patron)
+        )
+    criptomonedas = db.session.execute(consulta).scalars().all()
+    return render_template(
+        "mercado/listar.html", criptomonedas=criptomonedas, busqueda=busqueda, texto=texto
+    )
 
 
 @bp.route("/<simbolo>", methods=["GET", "POST"])

@@ -5,6 +5,15 @@
   <h1>Mercado</h1>
   <p class="suave">Precios de referencia en USD. Elija una criptomoneda para comprar o vender.</p>
 </div>
+{# Buscador por GET: el texto queda en la URL (/mercado/?q=bit). #}
+<form class="buscador" method="get" action="{{ url_for('mercado.listar') }}" novalidate>
+  <label for="q">Buscar</label>
+  {{ busqueda.q(placeholder="Nombre o símbolo, por ejemplo bit o ETH", maxlength=20) }}
+  <button type="submit" class="boton boton-secundario">Buscar</button>
+  {% if texto %}<a href="{{ url_for('mercado.listar') }}">Ver todas</a>{% endif %}
+</form>
+{% for error in busqueda.q.errors %}<p class="alerta alerta-error" role="alert">{{ error }}</p>{% endfor %}
+
 <table class="tabla">
   <thead><tr><th>Criptomoneda</th><th>Símbolo</th><th class="num">Precio (USD)</th><th></th></tr></thead>
   <tbody>
@@ -16,7 +25,9 @@
         <td class="num"><a class="boton boton-pequeno" href="{{ url_for('mercado.operar', simbolo=cripto.simbolo) }}">Operar</a></td>
       </tr>
     {% else %}
-      <tr><td colspan="4" class="vacio">No hay criptomonedas en el catálogo.</td></tr>
+      <tr><td colspan="4" class="vacio">
+        {% if texto %}No hay criptomonedas que coincidan con «{{ texto }}».{% else %}No hay criptomonedas en el catálogo.{% endif %}
+      </td></tr>
     {% endfor %}
   </tbody>
 </table>

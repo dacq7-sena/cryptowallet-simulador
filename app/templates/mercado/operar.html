@@ -45,6 +45,22 @@
     }
     cantidad.addEventListener("input", actualizarTotal);
     actualizarTotal(); // por si el formulario vuelve con un valor después de un error
+
+    // Ventana de confirmación antes de enviar la operación (RF05).
+    formulario.addEventListener("submit", function (evento) {
+      const boton = evento.submitter;
+      const valor = Number(cantidad.value);
+      if (!boton || !(valor > 0)) {
+        return; // sin cantidad válida, el servidor responde con el mensaje de error
+      }
+      const accion = boton.value === "COMPRA" ? "comprar" : "vender";
+      const simbolo = "{{ criptomoneda.simbolo }}";
+      const mensaje = "¿Confirma " + accion + " " + cantidad.value + " " + simbolo +
+        " por USD " + formato.format(valor * precio) + "?";
+      if (!window.confirm(mensaje)) {
+        evento.preventDefault();
+      }
+    });
   })();
 </script>
 {% endblock %}

@@ -2,7 +2,21 @@
 {% block titulo %}Historial{% endblock %}
 {% block contenido %}
 <div class="titulo-seccion"><h1>Historial de operaciones</h1></div>
+
+{# Filtro por GET: tipo de operación y rango de fechas. #}
+<form class="buscador filtro" method="get" action="{{ url_for('portafolio.historial') }}" novalidate>
+  <div class="campo-filtro">{{ filtro.tipo.label }} {{ filtro.tipo() }}</div>
+  <div class="campo-filtro">{{ filtro.desde.label }} {{ filtro.desde(type="date") }}</div>
+  <div class="campo-filtro">{{ filtro.hasta.label }} {{ filtro.hasta(type="date") }}</div>
+  <button type="submit" class="boton boton-secundario">Filtrar</button>
+  {% if hay_filtro %}<a href="{{ url_for('portafolio.historial') }}">Quitar filtro</a>{% endif %}
+</form>
+{% for campo in [filtro.desde, filtro.hasta] %}
+  {% for error in campo.errors %}<p class="alerta alerta-error" role="alert">{{ error }}</p>{% endfor %}
+{% endfor %}
+
 {% if operaciones %}
+  <p class="suave">{{ operaciones | length }} operación(es)</p>
   <table class="tabla">
     <thead><tr><th>Fecha</th><th>Tipo</th><th>Criptomoneda</th><th class="num">Cantidad</th><th class="num">Precio (USD)</th><th class="num">Total (USD)</th></tr></thead>
     <tbody>
@@ -19,6 +33,6 @@
     </tbody>
   </table>
 {% else %}
-  <p class="vacio">Todavía no ha hecho operaciones.</p>
+  <p class="vacio">{% if hay_filtro %}No hay operaciones con ese filtro.{% else %}Todavía no ha hecho operaciones.{% endif %}</p>
 {% endif %}
 {% endblock %}

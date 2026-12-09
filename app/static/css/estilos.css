@@ -164,3 +164,9 @@ input[type="text"], input[type="email"], input[type="password"], input[type="num
 .etiqueta { padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
 .etiqueta-compra { background: var(--verde-claro); color: var(--verde); }
 .etiqueta-venta { background: var(--rojo-claro); color: var(--rojo); }
+.filtro { align-items: flex-end; }
+.campo-filtro { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; }
+.campo-filtro select, .campo-filtro input {
+  padding: 0.45rem 0.6rem; border: 1px solid var(--borde); border-radius: 8px; font: inherit;
+}
+.buscador input[type="text"] { flex: 1; min-width: 200px; }
